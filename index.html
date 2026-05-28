@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Projeto · Método 4'Es</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #F0EBE3 0%, #E8E0D5 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 60px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #FDFAF7;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(61,53,48,0.12), 0 1px 0 rgba(255,255,255,0.8) inset;
+      overflow: hidden;
+    }
+
+    .card-header { padding: 28px 28px 0; }
+
+    h1 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 20px; font-weight: 600;
+      color: #3D3530; margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: #9B8E7E;
+      margin-bottom: 2px; letter-spacing: 0.06em;
+    }
+
+    .method-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; color: #C9B99A;
+      margin-bottom: 20px; letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #E8E3DC;
+    }
+
+    .tab {
+      flex: 1; padding: 12px 0;
+      background: none; border: none;
+      border-bottom: 2px solid transparent;
+      color: #9B8E7E;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 400;
+      cursor: pointer; transition: all 0.2s;
+      letter-spacing: 0.04em;
+    }
+
+    .tab.active {
+      border-bottom-color: #B5956A;
+      color: #B5956A; font-weight: 600;
+    }
+
+    .card-body { padding: 28px; }
+
+    .section { margin-bottom: 24px; }
+
+    .section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; color: #9B8E7E;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; color: #6B5E52;
+      font-weight: 500; margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .input-wrap { position: relative; }
+
+    .input-prefix, .input-suffix {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      color: #9B8E7E; font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      pointer-events: none;
+    }
+
+    .input-prefix { left: 12px; }
+    .input-suffix { right: 10px; font-size: 11px; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: #F5F2EE;
+      border: 1.5px solid #E2DDD8;
+      border-radius: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px; color: #3D3530;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: #B5956A;
+    }
+
+    .input-brl { padding: 10px 12px 10px 36px; }
+    .input-h { padding: 10px 28px 10px 12px; }
+    .input-pct { padding: 10px 28px 10px 12px; }
+    .input-h-sm { padding: 7px 28px 7px 10px; text-align: right; }
+
+    /* Result boxes */
+    .result-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .result-box {
+      background: #F5F2EE;
+      border-radius: 10px; padding: 14px 16px;
+      flex: 1; min-width: 120px;
+    }
+
+    .result-box.highlight { background: #3D3530; }
+
+    .result-box-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; color: #9B8E7E;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .result-box.highlight .result-box-label { color: #C9B99A; }
+
+    .result-box-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px; color: #3D3530; font-weight: 600;
+    }
+
+    .result-box.highlight .result-box-value { color: #F5EFE6; font-size: 18px; }
+
+    .floor-note {
+      margin-top: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; color: #9B8E7E; letter-spacing: 0.04em;
+    }
+
+    .result-wrap {
+      background: #F5F2EE; border-radius: 12px;
+      padding: 16px; border: 1px solid #E8E3DC;
+    }
+
+    /* Fases */
+    .hint {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: #9B8E7E;
+      line-height: 1.6; margin-bottom: 14px;
+    }
+
+    .fases-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .fase-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      background: #FDFAF7;
+      border: 1.5px solid #E8E3DC;
+      border-radius: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .fase-row:hover { border-color: #D4C8BA; }
+
+    .fase-name-wrap { flex: 1; min-width: 0; }
+
+    .fase-name-btn {
+      background: none; border: none;
+      padding: 2px 0; cursor: text;
+      text-align: left; width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: #5C5048;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .fase-name-btn span {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .fase-name-input {
+      width: 100%;
+      background: #F5F2EE;
+      border: 1.5px solid #B5956A !important;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: #3D3530;
+      outline: none;
+    }
+
+    .fase-horas-wrap { position: relative; width: 80px; flex-shrink: 0; }
+
+    .fase-valor {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; font-weight: 500;
+      min-width: 76px; text-align: right; flex-shrink: 0;
+      color: #C9C0B7;
+    }
+
+    .fase-valor.active { color: #B5956A; }
+
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      color: #9B8E7E; padding: 4px 6px;
+      border-radius: 6px;
+      display: flex; align-items: center;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { color: #B5956A; background: #F5F2EE; }
+
+    .add-btn {
+      margin-top: 4px;
+      display: flex; align-items: center; gap: 8px;
+      background: none;
+      border: 1.5px dashed #D4C8BA;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      color: #9B8E7E;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .add-btn:hover {
+      border-color: #B5956A;
+      color: #B5956A;
+      background: #FBF8F4;
+    }
+
+    .total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .total-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600; font-size: 14px; color: #3D3530;
+    }
+
+    .total-horas {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; color: #9B8E7E;
+    }
+
+    .total-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 20px; font-weight: 600; color: #B5956A;
+    }
+
+    .visitas-box {
+      background: #F5F2EE; border-radius: 10px; padding: 14px 16px;
+    }
+
+    .visitas-row {
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 12px; align-items: center; margin-top: 10px;
+    }
+
+    .visitas-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: #9B8E7E; white-space: nowrap;
+    }
+
+    .total-final-row {
+      margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .total-final-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: #9B8E7E; letter-spacing: 0.06em;
+    }
+
+    .total-final-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px; font-weight: 600; color: #3D3530;
+    }
+
+    .divider { border-top: 1px solid #E8E3DC; padding-top: 20px; margin-top: 14px; }
+
+    .card-footer {
+      padding: 12px 28px 20px;
+      border-top: 1px solid #E8E3DC;
+      text-align: center;
+    }
+
+    .card-footer span {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; color: #C9C0B7; letter-spacing: 0.08em;
+    }
+
+    /* Esconder spinners number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h1>Calculadora de Projeto</h1>
+    <p class="subtitle">calcule sua hora técnica e o valor real do seu projeto</p>
+    <p class="method-tag">MÉTODO 4'Es</p>
+    <div class="tabs">
+      <button class="tab active" id="tab-custos" onclick="switchTab('custos')">Custos do escritório</button>
+      <button class="tab" id="tab-projeto" onclick="switchTab('projeto')">Valor do projeto</button>
+    </div>
+  </div>
+
+  <div class="card-body">
+
+    <!-- ABA 1: CUSTOS -->
+    <div id="pane-custos">
+      <div class="section">
+        <div class="section-title">Custos Fixos Mensais</div>
+        <div class="grid-2">
+          <div>
+            <label>Pró-labore</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="proLabore" placeholder="0,00" oninput="onBRL(this,'proLabore')" />
+            </div>
+          </div>
+          <div>
+            <label>Contabilidade</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="contabilidade" placeholder="0,00" oninput="onBRL(this,'contabilidade')" />
+            </div>
+          </div>
+          <div>
+            <label>Telefone / internet</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="telefone" placeholder="0,00" oninput="onBRL(this,'telefone')" />
+            </div>
+          </div>
+          <div>
+            <label>Softwares / armazenamento</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="softwares" placeholder="0,00" oninput="onBRL(this,'softwares')" />
+            </div>
+          </div>
+          <div>
+            <label>Tarifa bancária</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="tarifa" placeholder="0,00" oninput="onBRL(this,'tarifa')" />
+            </div>
+          </div>
+          <div>
+            <label>Outros custos fixos</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="outrosCustos" placeholder="0,00" oninput="onBRL(this,'outrosCustos')" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Capacidade Produtiva</div>
+        <div class="grid-2">
+          <div>
+            <label>Horas produtivas / mês</label>
+            <div class="input-wrap">
+              <input type="number" min="0" class="input-h" id="horasProd" placeholder="0" oninput="calcular()" />
+              <span class="input-suffix">h</span>
+            </div>
+          </div>
+          <div>
+            <label>Margem de lucro</label>
+            <div class="input-wrap">
+              <input type="number" min="0" max="100" class="input-pct" id="margem" placeholder="0" oninput="calcular()" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-wrap">
+        <div class="result-row">
+          <div class="result-box">
+            <div class="result-box-label">Custo total mensal</div>
+            <div class="result-box-value" id="res-custo-total">R$ 0,00</div>
+          </div>
+          <div class="result-box">
+            <div class="result-box-label">Custo por hora</div>
+            <div class="result-box-value" id="res-custo-hora">R$ 0,00</div>
+          </div>
+          <div class="result-box highlight">
+            <div class="result-box-label">Sua hora técnica</div>
+            <div class="result-box-value" id="res-hora-tecnica">R$ 0,00</div>
+          </div>
+        </div>
+        <p class="floor-note">Este é o seu piso. Abaixo deste valor, você está pagando para trabalhar.</p>
+      </div>
+    </div>
+
+    <!-- ABA 2: PROJETO -->
+    <div id="pane-projeto" style="display:none;">
+      <p class="hint" id="hint-tecnica">Ajuste as horas de cada etapa conforme o seu serviço. — configure os custos primeiro.</p>
+
+      <div class="fases-list" id="fases-list"></div>
+
+      <button class="add-btn" onclick="addFase()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar etapa
+      </button>
+
+      <div class="divider">
+        <div class="total-row">
+          <div>
+            <span class="total-label">Total do projeto </span>
+            <span class="total-horas" id="total-horas">0h</span>
+          </div>
+          <span class="total-value" id="total-projeto">R$ 0,00</span>
+        </div>
+
+        <div class="visitas-box">
+          <div class="section-title">Visitas técnicas — pacote à parte</div>
+          <div class="visitas-row">
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="numeric" class="input-brl" id="visitas" placeholder="0,00" oninput="onBRL(this,'visitas')" />
+            </div>
+            <span class="visitas-note">valor do pacote</span>
+          </div>
+          <div class="total-final-row">
+            <span class="total-final-label">VALOR TOTAL COM VISITAS</span>
+            <span class="total-final-value" id="total-com-visitas">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card-footer">
+    <span>Calculadora de Projeto · Método 4'Es</span>
+  </div>
+</div>
+
+<script>
+  // --- Estado ---
+  const state = {
+    proLabore: 5000, contabilidade: 160, telefone: 0,
+    softwares: 0, tarifa: 0, outrosCustos: 0,
+    horasProd: 0, margem: 0, visitas: 0,
+  };
+
+  let fases = [
+    { id: 1, label: "Levantamento e briefing", horas: 5 },
+    { id: 2, label: "Layout com decisão", horas: 10 },
+    { id: 3, label: "3D como validação", horas: 20 },
+    { id: 4, label: "Projeto executivo", horas: 0 },
+    { id: 5, label: "Apresentação e aprovação", horas: 0 },
+    { id: 6, label: "Gestão e reuniões", horas: 0 },
+  ];
+  let nextId = 7;
+
+  // --- Formatação BRL ---
+  const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+
+  function onBRL(el, key) {
+    const raw = el.value.replace(/\D/g, '');
+    const num = parseFloat(raw) / 100 || 0;
+    el.value = raw ? num.toFixed(2).replace('.', ',') : '';
+    state[key] = num;
+    calcular();
+  }
+
+  // --- Preencher valores iniciais ---
+  function initInputs() {
+    ['proLabore','contabilidade'].forEach(k => {
+      const el = document.getElementById(k);
+      if (el && state[k]) el.value = state[k].toFixed(2).replace('.', ',');
+    });
+  }
+
+  // --- Tabs ---
+  function switchTab(tab) {
+    document.getElementById('pane-custos').style.display = tab === 'custos' ? '' : 'none';
+    document.getElementById('pane-projeto').style.display = tab === 'projeto' ? '' : 'none';
+    document.getElementById('tab-custos').classList.toggle('active', tab === 'custos');
+    document.getElementById('tab-projeto').classList.toggle('active', tab === 'projeto');
+  }
+
+  // --- Cálculo ---
+  function getHoraTecnica() {
+    const custoTotal = state.proLabore + state.contabilidade + state.telefone +
+      state.softwares + state.tarifa + state.outrosCustos;
+    const hp = parseFloat(document.getElementById('horasProd').value) || 0;
+    const mg = parseFloat(document.getElementById('margem').value) || 0;
+    state.horasProd = hp; state.margem = mg;
+    const horaTecnica = hp > 0 ? (custoTotal / hp) * (1 + mg / 100) : custoTotal;
+    return { custoTotal, horaTecnica, hp };
+  }
+
+  function calcular() {
+    const { custoTotal, horaTecnica, hp } = getHoraTecnica();
+    document.getElementById('res-custo-total').textContent = fmt(custoTotal);
+    document.getElementById('res-custo-hora').textContent = fmt(hp > 0 ? custoTotal / hp : 0);
+    document.getElementById('res-hora-tecnica').textContent = fmt(horaTecnica);
+
+    const hint = document.getElementById('hint-tecnica');
+    hint.textContent = horaTecnica > 0
+      ? `Ajuste as horas de cada etapa conforme o seu serviço. Hora técnica: ${fmt(horaTecnica)}/h`
+      : 'Ajuste as horas de cada etapa conforme o seu serviço. — configure os custos primeiro.';
+
+    let totalH = 0;
+    fases.forEach(f => {
+      totalH += f.horas || 0;
+      const valEl = document.getElementById('valor-' + f.id);
+      if (valEl) {
+        valEl.textContent = fmt(f.horas * horaTecnica);
+        valEl.className = 'fase-valor' + (f.horas > 0 ? ' active' : '');
+      }
+    });
+
+    const totalProjeto = totalH * horaTecnica;
+    const visitas = state.visitas || 0;
+    document.getElementById('total-horas').textContent = totalH + 'h';
+    document.getElementById('total-projeto').textContent = fmt(totalProjeto);
+    document.getElementById('total-com-visitas').textContent = fmt(totalProjeto + visitas);
+  }
+
+  // --- Fases ---
+  function renderFases() {
+    const list = document.getElementById('fases-list');
+    list.innerHTML = '';
+    const { horaTecnica } = getHoraTecnica();
+    fases.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'fase-row';
+      row.id = 'fase-row-' + f.id;
+      row.innerHTML = `
+        <div class="fase-name-wrap" id="name-wrap-${f.id}">
+          <button class="fase-name-btn" onclick="startEditFase(${f.id})" title="Clique para editar o nome">
+            <span>${escHtml(f.label)}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C9C0B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+        <div class="fase-horas-wrap">
+          <input type="number" min="0" class="input-h-sm" style="width:100%;box-sizing:border-box;background:#F5F2EE;border:1.5px solid #E2DDD8;border-radius:8px;font-family:'DM Mono',monospace;font-size:13px;color:#3D3530;outline:none;"
+            value="${f.horas || ''}" placeholder="0"
+            oninput="updateHoras(${f.id}, this.value)"
+            onfocus="this.style.borderColor='#B5956A'"
+            onblur="this.style.borderColor='#E2DDD8'" />
+          <span class="input-suffix">h</span>
+        </div>
+        <span class="fase-valor${f.horas > 0 ? ' active' : ''}" id="valor-${f.id}">${fmt(f.horas * horaTecnica)}</span>
+        <button class="icon-btn" onclick="removeFase(${f.id})" title="Remover etapa">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>`;
+      list.appendChild(row);
+    });
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function updateHoras(id, val) {
+    const f = fases.find(f => f.id === id);
+    if (f) f.horas = parseFloat(val) || 0;
+    calcular();
+  }
+
+  function addFase() {
+    fases.push({ id: nextId, label: 'Nova etapa', horas: 0 });
+    const id = nextId++;
+    renderFases();
+    calcular();
+    setTimeout(() => startEditFase(id), 30);
+  }
+
+  function removeFase(id) {
+    fases = fases.filter(f => f.id !== id);
+    renderFases();
+    calcular();
+  }
+
+  function startEditFase(id) {
+    const wrap = document.getElementById('name-wrap-' + id);
+    if (!wrap) return;
+    const f = fases.find(f => f.id === id);
+    wrap.innerHTML = `<input class="fase-name-input" type="text" value="${escHtml(f.label)}"
+      onblur="endEditFase(${id}, this.value)"
+      onkeydown="if(event.key==='Enter'||event.key==='Escape') this.blur()" />`;
+    wrap.querySelector('input').focus();
+  }
+
+  function endEditFase(id, val) {
+    const f = fases.find(f => f.id === id);
+    if (f) f.label = val || 'Sem nome';
+    renderFases();
+    calcular();
+  }
+
+  // --- Init ---
+  initInputs();
+  renderFases();
+  calcular();
+</script>
+</body>
+</html>
